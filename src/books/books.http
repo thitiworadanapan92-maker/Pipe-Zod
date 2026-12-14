@@ -1,25 +1,77 @@
 @host = http://localhost:3000/v1
-### ทดลองที่ 1: ส่ง price เป็นข้อความ และส่ง year เป็นค่าติดลบ
+
+### 1. GET /v1/books แบบแบ่งหน้า (คาดหวัง 200, data 3 รายการ, total: 10, totalPages: 4)
+GET {{host}}/books?page=1&limit=3
+
+### 2. GET /v1/books ส่ง page=0 (คาดหวัง 400, errors ระบุ field: "page")
+GET {{host}}/books?page=0
+
+### 3. GET /v1/books ส่ง limit=100 (คาดหวัง 400, errors ระบุ field: "limit")
+GET {{host}}/books?limit=100
+
+### 4. GET /v1/books ส่ง category ผิด (คาดหวัง 400, errors ระบุ field: "category")
+GET {{host}}/books?category=unknown
+
+### 5. GET /v1/books/search ส่ง q เป็นค่าว่าง (คาดหวัง 400 หลัง trim แล้วว่าง)
+GET {{host}}/books/search?q=
+
+### 6. GET /v1/books/search แบบปกติ (คาดหวัง 200)
+GET {{host}}/books/search?q=programming
+
+### 7. GET /v1/books/:id แบบปกติ (คาดหวัง 200)
+GET {{host}}/books/3
+
+### 8. GET /v1/books/:id ที่ไม่ใช่ตัวเลข (คาดหวัง 400 จาก ParseIntPipe ไม่มีอาเรย์ errors)
+GET {{host}}/books/abc
+
+### 9. GET /v1/books/:id ที่ไม่มีในระบบ (คาดหวัง 404 จาก Service)
+GET {{host}}/books/99
+
+### 10. POST /v1/books ไม่ส่ง title และ price ติดลบ (คาดหวัง 400, errors 2 รายการ: title และ price)
 POST {{host}}/books
 Content-Type: application/json
-{
-  "title": "",
-  "author": "ผู้ทดสอบ",
-  "category": "unknown_cat",
-  "price": "แพงมาก",
-  "year": -99
-}
 
-
-### ทดลองที่ 2: แอบส่งเขตข้อมูล id และ role เข้ามาพร้อมข้อมูลหนังสือ
-POST {{host}}/books
-Content-Type: application/json
 {
-  "id": 1,
-  "title": "หนังสือแทรกแซงรหัส",
   "author": "ผู้ทดสอบ",
   "category": "programming",
-  "price": 300,
-  "year": 2567,
-  "isVerified": true
+  "price": -50,
+  "year": 2567
 }
+
+### 11. POST /v1/books แอบส่ง id: 1 พร้อมข้อมูลครบ (คาดหวัง 201, ตัด id: 1 ทิ้ง และได้ id ใหม่เช่น 11)
+POST {{host}}/books
+Content-Type: application/json
+
+{
+  "id": 1,
+  "title": "คู่มือ NestJS เบื้องต้น",
+  "author": "ผู้ทดสอบ",
+  "category": "programming",
+  "price": 350,
+  "year": 2567
+}
+
+### 12. PATCH /v1/books/:id ส่ง Body ว่าง {} (คาดหวัง 400 แจ้งว่าต้องระบุข้อมูลอย่างน้อย 1 เขตข้อมูล)
+PATCH {{host}}/books/3
+Content-Type: application/json
+
+{}
+
+### 13. PATCH /v1/books/:id ส่งเฉพาะฟิลด์เกิน { "id": 99 } (คาดหวัง 400, errors 2 รายการ)
+PATCH {{host}}/books/3
+Content-Type: application/json
+
+{
+  "id": 99
+}
+
+### 14. PATCH /v1/books/:id แก้ไขราคาแบบปกติ (คาดหวัง 200)
+PATCH {{host}}/books/3
+Content-Type: application/json
+
+{
+  "price": 450
+}
+
+### 15. DELETE /v1/books/:id ลบข้อมูล (คาดหวัง 204)
+DELETE {{host}}/books/10

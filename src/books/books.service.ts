@@ -1,22 +1,7 @@
-import {
-  BadRequestException,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { books } from './books.data.js';
 import type { Book } from './books.data.js';
-import type { CreateBookDto } from './dto/create-book.dto.js';
-import type { UpdateBookDto } from './dto/update-book.dto.js';
-
-const ALLOWED_CATEGORIES = [
-  'hardware',
-  'system',
-  'programming',
-  'database',
-  'network',
-  'security',
-  'ai',
-] as const;
+import type { CreateBookDto, UpdateBookDto } from './schemas/book.schema.js';
 
 @Injectable()
 export class BooksService {
@@ -27,22 +12,6 @@ export class BooksService {
     page: number,
     limit: number,
   ) {
-    if (
-      filters.category !== undefined &&
-      !ALLOWED_CATEGORIES.includes(
-        filters.category as (typeof ALLOWED_CATEGORIES)[number],
-      )
-    ) {
-      throw new BadRequestException('Invalid category filter');
-    }
-
-    if (
-      filters.maxPrice !== undefined &&
-      (!Number.isInteger(filters.maxPrice) || filters.maxPrice < 0)
-    ) {
-      throw new BadRequestException('maxPrice must be a non-negative integer');
-    }
-
     const filtered = this.items.filter((b) => {
       if (filters.category && b.category !== filters.category) {
         return false;
